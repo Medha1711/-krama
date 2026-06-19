@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  krama-db-service:
+    image: mongo:6.0
+    container_name: krama_mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - krama_medical_data:/data/db
+    restart: always
+
+  krama-backend-api:
+    build: ./backend
+    container_name: krama_backend_api
+    ports:
+      - "5000:5000"
+    environment:
+      - MONGO_URI=mongodb://krama-db-service:27017/krama_health
+    depends_on:
+      - krama-db-service
+    restart: always
+
+  krama-web-app:
+    build: ./frontend
+    container_name: krama_frontend_app
+    ports:
+      - "3000:3000"
+    restart: always
+
+volumes:
+  krama_medical_data:
